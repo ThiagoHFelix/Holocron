@@ -3,9 +3,12 @@ from __future__ import annotations
 
 import json
 import logging
+import sys
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parent.parent
+# Executável (PyInstaller): dados/ e modelos/ ficam ao lado do Holocron.exe.
+EXECUTAVEL = bool(getattr(sys, "frozen", False))
+RAIZ = Path(sys.executable).resolve().parent if EXECUTAVEL else Path(__file__).resolve().parent.parent
 PASTA_DADOS = RAIZ / "dados"
 PASTA_MODELOS = RAIZ / "modelos"
 ARQUIVO_CONFIG = PASTA_DADOS / "config.json"

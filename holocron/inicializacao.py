@@ -6,15 +6,23 @@ import subprocess
 from pathlib import Path
 
 from . import NOME
-from .config import RAIZ
+import sys
+
+from .config import EXECUTAVEL, RAIZ
 
 PASTA_INICIALIZAR = (
     Path(os.environ["APPDATA"]) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Startup"
 )
 ATALHO = PASTA_INICIALIZAR / f"{NOME}.lnk"
-PYTHONW = RAIZ / ".venv" / "Scripts" / "pythonw.exe"
-SCRIPT = RAIZ / "Holocron.pyw"
-ICONE = RAIZ / "holocron" / "recursos" / "holocron.ico"
+if EXECUTAVEL:
+    # O atalho abre o próprio Holocron.exe, que também serve de ícone.
+    PYTHONW = Path(sys.executable).resolve()
+    SCRIPT = None
+    ICONE = PYTHONW
+else:
+    PYTHONW = RAIZ / ".venv" / "Scripts" / "pythonw.exe"
+    SCRIPT = RAIZ / "Holocron.pyw"
+    ICONE = RAIZ / "holocron" / "recursos" / "holocron.ico"
 
 
 def ativa() -> bool:
@@ -35,8 +43,8 @@ def definir(ligar: bool) -> None:
     comando = (
         "$s = (New-Object -ComObject WScript.Shell).CreateShortcut(" + ps(ATALHO) + ");"
         "$s.TargetPath = " + ps(PYTHONW) + ";"
-        "$s.Arguments = " + ps(f'"{SCRIPT}"') + ";"
-        "$s.WorkingDirectory = " + ps(RAIZ) + ";"
+        + ("$s.Arguments = " + ps(f'"{SCRIPT}"') + ";" if SCRIPT else "")
+        + "$s.WorkingDirectory = " + ps(RAIZ) + ";"
         "$s.Description = " + ps(NOME) + ";"
         + ("$s.IconLocation = " + ps(ICONE) + ";" if ICONE.exists() else "")
         + "$s.Save()"

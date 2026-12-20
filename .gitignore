@@ -4,3 +4,6 @@ __pycache__/
 dados/
 modelos/*.onnx
 modelos/*.bin
+build/
+dist/
+*.spec
