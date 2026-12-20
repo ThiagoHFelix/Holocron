@@ -1,0 +1,9 @@
+kokoro-onnx>=0.4.9
+onnxruntime>=1.20
+numpy
+pynput>=1.7.7
+mss>=9.0
+winsdk>=1.0.0b10
+sounddevice>=0.4.6
+pystray>=0.19.5
+Pillow>=10.0
