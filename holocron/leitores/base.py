@@ -19,11 +19,20 @@ class Voz:
     nome: str    # nome mostrado na janela de configurações
 
 
+class FalhaLeitor(RuntimeError):
+    """Erro com mensagem pronta para mostrar ao usuário."""
+
+
 class Leitor(ABC):
     #: identificador interno, salvo na configuração (ex.: "kokoro")
     id: str = ""
     #: nome mostrado na lista "Leitor"
     nome: str = ""
+    #: segundos de áudio gerados além do que já tocou (None = gera tudo logo)
+    antecedencia: float | None = None
+
+    def configurar(self, cfg: dict) -> None:
+        """Recebe as configurações do programa antes de carregar() (opcional)."""
 
     @abstractmethod
     def carregar(self) -> None:
@@ -48,6 +57,11 @@ class Leitor(ABC):
 
         Deve devolver um array numpy float32 mono, valores entre -1 e 1.
         """
+
+    @classmethod
+    def sugerir_vozes(cls, vozes: list[Voz]) -> dict[str, str]:
+        """Vozes iniciais para diálogos: {"narrador" | "homem" | "mulher": id}."""
+        return {p: vozes[0].id for p in ("narrador", "homem", "mulher")} if vozes else {}
 
     def descarregar(self) -> None:
         """Libera memória (opcional)."""

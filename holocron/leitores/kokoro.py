@@ -53,6 +53,10 @@ class KokoroLeitor(Leitor):
     def voz_padrao(self) -> str:
         return "pf_dora"
 
+    @classmethod
+    def sugerir_vozes(cls, vozes: list[Voz]) -> dict[str, str]:
+        return {"narrador": "pm_santa", "homem": "pm_alex", "mulher": "pf_dora"}
+
     @property
     def taxa_amostragem(self) -> int:
         return 24000

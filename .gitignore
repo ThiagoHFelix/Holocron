@@ -7,3 +7,5 @@ modelos/*.bin
 build/
 dist/
 *.spec
+# Local secrets written by `elevenlabs onboard`
+/.env

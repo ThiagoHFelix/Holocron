@@ -24,6 +24,13 @@ PADRAO = {
     "leitor": "kokoro",
     "voz": "pf_dora",
     "velocidade": 1.0,
+    "modelo_elevenlabs": "eleven_v4_turbo",
+    # Leitura automática dos diálogos do Pathfinder: Wrath of the Righteous
+    "dialogos": True,
+    "dialogos_pular_dublados": True,
+    "dialogos_leitor": "kokoro",
+    "dialogos_vozes": {},               # {"narrador" | "homem" | "mulher": id da voz}
+    "dialogos_personagem": "homem",     # sexo do personagem do jogador
 }
 
 

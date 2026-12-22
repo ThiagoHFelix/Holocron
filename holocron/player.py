@@ -62,6 +62,13 @@ class Player:
         if avisar:
             self._ao_iniciar()
 
+    def pendente(self, sessao: int) -> float:
+        """Segundos de áudio na fila que ainda não tocaram."""
+        with self._lock:
+            if sessao != self._sessao or self._stream is None:
+                return 0.0
+            return (sum(map(len, self._buf)) - self._pos) / self._stream.samplerate
+
     def finalizar(self, sessao: int) -> None:
         terminou_vazio = False
         with self._lock:

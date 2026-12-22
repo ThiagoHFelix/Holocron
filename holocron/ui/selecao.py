@@ -1,4 +1,8 @@
-"""Tela escurecida para arrastar um retângulo em volta do texto."""
+"""Tela escurecida para arrastar um retângulo em volta do texto.
+
+A janela recebe o mouse mas nunca o foco: há jogos que minimizam ao perdê-lo.
+O Esc chega pelo gancho global (Atalhos.ao_esc).
+"""
 from __future__ import annotations
 
 import ctypes
@@ -7,6 +11,8 @@ from typing import Callable
 
 _user32 = ctypes.windll.user32
 TAMANHO_MINIMO = 8
+GWL_EXSTYLE = -20
+WS_EX_NOACTIVATE = 0x08000000
 
 
 class Selecao:
@@ -36,11 +42,13 @@ class Selecao:
         c.bind("<B1-Motion>", self._arrastou)
         c.bind("<ButtonRelease-1>", self._soltou)
         c.bind("<ButtonPress-3>", lambda _e: self.cancelar())
-        win.bind("<Escape>", lambda _e: self.cancelar())
 
+        win.update_idletasks()
+        hwnd = int(win.wm_frame(), 16)
+        _user32.SetWindowLongW(hwnd, GWL_EXSTYLE,
+                               _user32.GetWindowLongW(hwnd, GWL_EXSTYLE) | WS_EX_NOACTIVATE)
         win.deiconify()
         win.lift()
-        win.focus_force()
 
     def _apertou(self, e) -> None:
         self._inicio = (e.x, e.y)
@@ -81,7 +89,7 @@ class Selecao:
             return
         self.win.destroy()
         self.win = None
-        # Devolve o foco ao jogo.
-        if self._janela_anterior:
+        # Se mesmo assim o foco mudou, devolve ao jogo.
+        if self._janela_anterior and _user32.GetForegroundWindow() != self._janela_anterior:
             _user32.SetForegroundWindow(self._janela_anterior)
         self._ao_terminar(regiao)
